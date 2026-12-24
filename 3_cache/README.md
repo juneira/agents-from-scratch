@@ -13,18 +13,18 @@ flowchart TD
     App["Nosso app"]
     OR["OpenRouter"]
     LLM["Modelo (LLM)"]
-    Cache[("Cache do provedor<br/>(prefixo de tokens)")]
+    Cache[("Cache do provedor <br/> (prefixo de tokens)")]
 
-    App -->|"POST: system + tools + histórico<br/>(prefixo idêntico)"| OR
+    App -->|"POST: system + tools + histórico <br/> (prefixo idêntico)"| OR
     OR --> LLM
-    LLM -->|"processa os tokens<br/>e grava o prefixo"| Cache
+    LLM -->|"processa os tokens <br/> e grava o prefixo"| Cache
     LLM -->|"resposta JSON"| OR
     OR --> App
 
-    App -->|"POST seguinte: mesmo prefixo<br/>+ mensagem nova no fim"| OR
+    App -->|"POST seguinte: mesmo prefixo <br/> + mensagem nova no fim"| OR
     OR --> Cache
-    Cache -->|"cache hit: reaproveita<br/>os tokens do prefixo"| LLM
-    LLM -->|"resposta +<br/>usage.prompt_tokens_details.cached_tokens"| App
+    Cache -->|"cache hit: reaproveita <br/> os tokens do prefixo"| LLM
+    LLM -->|"resposta + <br/> usage.prompt_tokens_details.cached_tokens"| App
 ```
 
 > O desenho novo em relação ao `2_tools` é o **Cache** entre o provedor e o

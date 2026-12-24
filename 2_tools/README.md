@@ -14,17 +14,17 @@ flowchart TD
     App["Nosso app"]
     OR["OpenRouter"]
     LLM["Modelo (LLM)"]
-    Tool["Função local<br/>(ex.: buscar_clima)"]
+    Tool["Função local <br/> (ex.: buscar_clima)"]
 
-    App -->|"POST /chat/completions<br/>messages + tools"| OR
+    App -->|"POST /chat/completions <br/> messages + tools"| OR
     OR --> LLM
-    LLM -->|"tool_calls:<br/>quer chamar buscar_clima"| OR
-    OR -->|"resposta com tool_calls<br/>(sem texto final)"| App
-    App -->|"executa a função<br/>com os argumentos recebidos"| Tool
+    LLM -->|"tool_calls: <br/> quer chamar buscar_clima"| OR
+    OR -->|"resposta com tool_calls <br/> (sem texto final)"| App
+    App -->|"executa a função <br/> com os argumentos recebidos"| Tool
     Tool -->|"resultado"| App
-    App -->|"POST com o contexto +<br/>mensagem role: tool"| OR
+    App -->|"POST com o contexto + <br/> mensagem role: tool"| OR
     OR --> LLM
-    LLM -->|"texto final<br/>choices[0].message.content"| OR
+    LLM -->|"texto final <br/> choices[0].message.content"| OR
     OR --> App
 ```
 

@@ -9,11 +9,11 @@ direta de chat completion via HTTP, **sem SDK**, só com a API do OpenRouter.
 
 ```mermaid
 flowchart LR
-    App["Nosso app<br/>(sem SDK)"]
-    OR["OpenRouter<br/>(roteador de modelos)"]
-    LLM["Modelo (LLM)<br/>ex.: openai/gpt-4o-mini"]
+    App["Nosso app <br/> (sem SDK)"]
+    OR["OpenRouter <br/> (roteador de modelos)"]
+    LLM["Modelo (LLM) <br/> ex.: openai/gpt-4o-mini"]
 
-    App -->|"POST /api/v1/chat/completions<br/>Authorization: Bearer $OPENROUTER_API_KEY"| OR
+    App -->|"POST /api/v1/chat/completions <br/> Authorization: Bearer $OPENROUTER_API_KEY"| OR
     OR -->|"escolhe o provedor do modelo"| LLM
     LLM -->|"resposta JSON"| OR
     OR -->|"choices[0].message.content"| App
@@ -160,12 +160,12 @@ nada, o app simplesmente reenviou tudo junto.
 
 ```mermaid
 flowchart TD
-    A["App monta o contexto inicial<br/>system + user"] --> B["POST /chat/completions<br/>envia o contexto inteiro"]
+    A["App monta o contexto inicial <br/> system + user"] --> B["POST /chat/completions <br/> envia o contexto inteiro"]
     B --> C["Modelo gera a resposta"]
     C --> D["App lê choices[0].message.content"]
     D --> E["App exibe a resposta"]
-    E --> F["App anexa a resposta ao contexto<br/>role: assistant"]
-    F --> G["Usuário digita nova mensagem<br/>role: user"]
+    E --> F["App anexa a resposta ao contexto <br/> role: assistant"]
+    F --> G["Usuário digita nova mensagem <br/> role: user"]
     G --> B
 ```
 
