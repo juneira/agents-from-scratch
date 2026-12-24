@@ -14,14 +14,18 @@ acontece por baixo do capô.
 
 ```mermaid
 flowchart LR
-    App["Nosso app<br/>(sem SDK)"]
+    App["Nosso app"]
     OR["OpenRouter<br/>(roteador de modelos)"]
     LLM["Modelo (LLM)<br/>ex.: nvidia/nemotron-3.5-lightning:free"]
+    Tool["Função local<br/>(ex.: buscar_clima)"]
 
-    App -->|"POST /api/v1/chat/completions<br/>Authorization: Bearer $OPENROUTER_API_KEY<br/>body: model + messages (contexto inteiro)"| OR
+    App -->|"POST /api/v1/chat/completions<br/>Authorization: Bearer $OPENROUTER_API_KEY<br/>body: model + messages + tools"| OR
     OR -->|"escolhe o provedor do modelo"| LLM
     LLM -->|"resposta JSON"| OR
-    OR -->|"choices[0].message.content"| App
+    OR -->|"content ou tool_calls"| App
+    App -->|"executa a função pedida"| Tool
+    Tool -->|"resultado"| App
+    App -->|"POST com role: tool"| OR
 ```
 
 > Este desenho cresce a cada bloco concluído.
@@ -50,8 +54,25 @@ Arquivos: [`1_chat/README.md`](./1_chat/README.md) e
 
 ---
 
+### 2_tools — ferramentas (tool calling)
+
+Continuação do `1_chat`: dar ao modelo a capacidade de **usar ferramentas**
+sem que ele execute nada — o modelo só pede a chamada, e o nosso app executa.
+
+O que mostra:
+
+- O campo `tools` no request (`type`, `name`, `description`, `parameters`).
+- A resposta com `tool_calls` (`id`, `name`, `arguments`, `finish_reason`).
+- O app executando a função local e anexando ao contexto a mensagem com
+  `role: "tool"` e `tool_call_id`.
+- O segundo request com o contexto + o resultado, gerando a resposta final.
+
+Arquivos: [`2_tools/README.md`](./2_tools/README.md) e
+[`2_tools/tool.rb`](./2_tools/tool.rb).
+
+---
+
 ## A fazer (próximos blocos)
 
 - [ ] Memória / persistência de conversa
-- [ ] Ferramentas (tool calling)
 - [ ] Loop de agente
