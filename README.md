@@ -69,10 +69,3 @@ O que mostra:
 
 Arquivos: [`2_tools/README.md`](./2_tools/README.md) e
 [`2_tools/tool.rb`](./2_tools/tool.rb).
-
----
-
-## A fazer (próximos blocos)
-
-- [ ] Memória / persistência de conversa
-- [ ] Loop de agente
