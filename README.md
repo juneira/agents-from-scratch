@@ -18,11 +18,14 @@ flowchart LR
     OR["OpenRouter<br/>(roteador de modelos)"]
     LLM["Modelo (LLM)<br/>ex.: nvidia/nemotron-3.5-lightning:free"]
     Tool["Função local<br/>(ex.: buscar_clima)"]
+    Cache[("Cache do provedor<br/>(prefixo de tokens)")]
 
     App -->|"POST /api/v1/chat/completions<br/>Authorization: Bearer $OPENROUTER_API_KEY<br/>body: model + messages + tools"| OR
     OR -->|"escolhe o provedor do modelo"| LLM
+    LLM -->|"grava prefixo"| Cache
+    Cache -->|"reaproveita em cache hit"| LLM
     LLM -->|"resposta JSON"| OR
-    OR -->|"content ou tool_calls"| App
+    OR -->|"content ou tool_calls<br/>(usage.prompt_tokens_details)"| App
     App -->|"executa a função pedida"| Tool
     Tool -->|"resultado"| App
     App -->|"POST com role: tool"| OR
@@ -69,3 +72,23 @@ O que mostra:
 
 Arquivos: [`2_tools/README.md`](./2_tools/README.md) e
 [`2_tools/tool.rb`](./2_tools/tool.rb).
+
+---
+
+### 3_cache — cache de contexto (prompt caching)
+
+Continuação do `2_tools`: entender como o provedor reaproveita um **prefixo
+idêntico** do prompt (system + tools + histórico) para reduzir custo e
+latência.
+
+O que mostra:
+
+- Cache por prefixo: tem que ser idêntico desde o primeiro token; o conteúdo
+  variável fica no fim, o fixo no começo.
+- Como ler `usage.prompt_tokens_details` (`cached_tokens` e
+  `cache_write_tokens`).
+- O experimento com o Gênesis inteiro, comparando a 1ª e a 2ª chamada
+  (`cached_tokens` de 0 a ~99% e queda de custo no DeepSeek).
+
+Arquivos: [`3_cache/README.md`](./3_cache/README.md) e
+[`3_cache/cache.rb`](./3_cache/cache.rb).
