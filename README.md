@@ -20,12 +20,12 @@ flowchart LR
     Tool["Funções locais <br/> (ex.: buscar_clima, buscar_previsao)"]
     Cache[("Cache do provedor <br/> (prefixo de tokens)")]
 
-    App -->|"POST /api/v1/chat/completions <br/> Authorization: Bearer $OPENROUTER_API_KEY <br/> body: model + messages + tools"| OR
+    App -->|"POST /api/v1/chat/completions <br/> Authorization: Bearer $OPENROUTER_API_KEY <br/> body: model + messages + tools (+ stream: true)"| OR
     OR -->|"escolhe o provedor do modelo"| LLM
     LLM -->|"grava prefixo"| Cache
     Cache -->|"reaproveita em cache hit"| LLM
     LLM -->|"resposta JSON"| OR
-    OR -->|"content ou tool_calls <br/> (usage.prompt_tokens_details)"| App
+    OR -->|"content, tool_calls ou deltas SSE <br/> (usage.prompt_tokens_details)"| App
     App -->|"tool_calls: executa a função"| Tool
     Tool -->|"resultado (role: tool)"| App
     App -->|"repete o POST (loop do agente)"| OR
@@ -112,3 +112,23 @@ O que mostra:
 
 Arquivos: [`4_loop/README.md`](./4_loop/README.md) e
 [`4_loop/loop.rb`](./4_loop/loop.rb).
+
+---
+
+### 5_streaming — streaming de resposta
+
+Continuação do `4_loop`: receber a resposta **aos poucos**, token a token, em
+vez de esperar o JSON completo.
+
+O que mostra:
+
+- O request com `stream: true` e a resposta como **Server-Sent Events (SSE)**
+  (`data: {...}` até `data: [DONE]`).
+- A diferença de `choices[0].delta` (pedaço) para `choices[0].message`
+  (resposta inteira) e como somar os `delta.content`.
+- O app imprimindo cada pedaço na hora e anexando o texto completo ao
+  contexto ao final.
+- Por que `tool_calls` em streaming é mais trabalhoso (argumentos fatiados).
+
+Arquivos: [`5_streaming/README.md`](./5_streaming/README.md) e
+[`5_streaming/stream.rb`](./5_streaming/stream.rb).
