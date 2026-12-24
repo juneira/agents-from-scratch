@@ -15,20 +15,20 @@ acontece por baixo do capô.
 ```mermaid
 flowchart LR
     App["Nosso app"]
-    OR["OpenRouter<br/>(roteador de modelos)"]
-    LLM["Modelo (LLM)<br/>ex.: nvidia/nemotron-3.5-lightning:free"]
-    Tool["Função local<br/>(ex.: buscar_clima)"]
-    Cache[("Cache do provedor<br/>(prefixo de tokens)")]
+    OR["OpenRouter <br/> (roteador de modelos)"]
+    LLM["Modelo (LLM) <br/> ex.: nvidia/nemotron-3.5-lightning:free"]
+    Tool["Funções locais <br/> (ex.: buscar_clima, buscar_previsao)"]
+    Cache[("Cache do provedor <br/> (prefixo de tokens)")]
 
-    App -->|"POST /api/v1/chat/completions<br/>Authorization: Bearer $OPENROUTER_API_KEY<br/>body: model + messages + tools"| OR
+    App -->|"POST /api/v1/chat/completions <br/> Authorization: Bearer $OPENROUTER_API_KEY <br/> body: model + messages + tools"| OR
     OR -->|"escolhe o provedor do modelo"| LLM
     LLM -->|"grava prefixo"| Cache
     Cache -->|"reaproveita em cache hit"| LLM
     LLM -->|"resposta JSON"| OR
-    OR -->|"content ou tool_calls<br/>(usage.prompt_tokens_details)"| App
-    App -->|"executa a função pedida"| Tool
-    Tool -->|"resultado"| App
-    App -->|"POST com role: tool"| OR
+    OR -->|"content ou tool_calls <br/> (usage.prompt_tokens_details)"| App
+    App -->|"tool_calls: executa a função"| Tool
+    Tool -->|"resultado (role: tool)"| App
+    App -->|"repete o POST (loop do agente)"| OR
 ```
 
 > Este desenho cresce a cada bloco concluído.
@@ -92,3 +92,23 @@ O que mostra:
 
 Arquivos: [`3_cache/README.md`](./3_cache/README.md) e
 [`3_cache/cache.rb`](./3_cache/cache.rb).
+
+---
+
+### 4_loop — o loop do agente
+
+Continuação do `3_cache`: juntar as peças num **loop de agente**. Em vez de
+uma única rodada de tool, o modelo pode pedir ferramentas quantas vezes
+precisar até decidir responder.
+
+O que mostra:
+
+- O ciclo pensar → agir → observar: com `tool_calls`, o app executa e devolve
+  o resultado em `role: "tool"`; sem `tool_calls`, vem a resposta final.
+- O contexto acumulando a trajetória inteira (pergunta, pedidos, resultados e
+  resposta).
+- Condição de parada e limite máximo de iterações contra loop infinito.
+- Múltiplas ferramentas (`buscar_clima` e `buscar_previsao`).
+
+Arquivos: [`4_loop/README.md`](./4_loop/README.md) e
+[`4_loop/loop.rb`](./4_loop/loop.rb).
